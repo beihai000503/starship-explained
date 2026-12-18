@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>星舰是个啥 · 不用动脑子版</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Serif+SC:wght@600;700&display=swap">
+<style>
+  :root{
+    --ink:#0b1020;
+    --ink-2:#151b30;
+    --paper:#f7f4ee;
+    --line:rgba(255,255,255,.14);
+    --text:#eef2ff;
+    --muted:#a8b3cf;
+    --hot:#ff7a2f;
+    --hot-2:#ffb15c;
+    --steel:#c9d3e6;
+    --cool:#5ad1ff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:"Noto Sans SC",-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+    background:radial-gradient(1200px 700px at 80% -10%,#1b2a55 0%,#0b1020 55%,#070a14 100%);
+    color:var(--text);
+    line-height:1.85;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:940px;margin:0 auto;padding:0 22px}
+
+  /* ---------- 顶部 ---------- */
+  header{padding:64px 0 40px;position:relative;overflow:hidden}
+  .stars{position:absolute;inset:0;pointer-events:none;opacity:.55}
+  .kicker{
+    display:inline-flex;align-items:center;gap:8px;
+    font-size:13px;letter-spacing:.18em;color:var(--hot-2);
+    border:1px solid rgba(255,122,47,.4);border-radius:999px;
+    padding:5px 14px;background:rgba(255,122,47,.08)
+  }
+  h1{
+    font-family:"Noto Serif SC",serif;
+    font-size:clamp(38px,7vw,64px);line-height:1.18;font-weight:700;
+    margin:20px 0 14px;letter-spacing:.01em
+  }
+  h1 em{font-style:normal;color:var(--hot)}
+  .lede{font-size:clamp(16px,2.4vw,19px);color:var(--muted);max-width:640px}
+  .lede b{color:var(--text)}
+
+  /* ---------- 章节 ---------- */
+  section{padding:52px 0;border-top:1px solid var(--line)}
+  .num{
+    font-family:"Noto Serif SC",serif;font-size:14px;color:var(--hot);
+    letter-spacing:.2em;display:block;margin-bottom:10px
+  }
+  h2{
+    font-family:"Noto Serif SC",serif;
+    font-size:clamp(26px,4.2vw,36px);line-height:1.35;font-weight:700;margin-bottom:18px
+  }
+  h3{font-size:19px;font-weight:700;margin:26px 0 8px;color:#fff}
+  p{font-size:17px;color:#dbe3f7;margin-bottom:14px}
+  p.muted{color:var(--muted);font-size:16px}
+  strong{color:#fff}
+  .hl{color:var(--hot-2);font-weight:700}
+
+  .analogy{
+    border-left:3px solid var(--hot);
+    background:linear-gradient(90deg,rgba(255,122,47,.12),rgba(255,122,47,0));
+    padding:14px 18px;border-radius:0 12px 12px 0;margin:18px 0;
+    font-size:17px
+  }
+  .analogy b{color:var(--hot-2)}
+
+  /* ---------- 卡片 ---------- */
+  .cards{display:grid;gap:14px;margin-top:22px}
+  @media(min-width:700px){.cards.two{grid-template-columns:1fr 1fr}}
+  .card{
+    background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.025));
+    border:1px solid var(--line);border-radius:16px;padding:20px 20px 16px;
+  }
+  .card h4{font-size:17px;margin-bottom:6px;color:#fff}
+  .card p{font-size:15.5px;color:#c6d0e8;margin:0}
+  .card .tag{font-size:12px;letter-spacing:.12em;color:var(--hot-2);display:block;margin-bottom:6px}
+
+  /* ---------- 图解 ---------- */
+  figure{margin:26px 0 8px;background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:18px;padding:22px 18px}
+  figure svg{display:block;width:100%;height:auto}
+  figcaption{font-size:13.5px;color:var(--muted);margin-top:12px;text-align:center}
+
+  /* ---------- 步骤 ---------- */
+  .steps{list-style:none;counter-reset:s;margin-top:18px}
+  .steps li{
+    counter-increment:s;position:relative;padding-left:52px;margin-bottom:20px
+  }
+  .steps li::before{
+    content:counter(s);position:absolute;left:0;top:2px;
+    width:34px;height:34px;border-radius:50%;
+    display:grid;place-items:center;
+    font-family:"Noto Serif SC",serif;font-size:15px;font-weight:700;
+    color:#0b1020;background:linear-gradient(150deg,var(--hot-2),var(--hot))
+  }
+  .steps li strong{display:block;font-size:17.5px;margin-bottom:2px}
+  .steps li span{color:#c6d0e8;font-size:16px}
+
+  /* ---------- 表格 ---------- */
+  .tablewrap{overflow-x:auto;margin-top:20px;border:1px solid var(--line);border-radius:14px}
+  table{width:100%;border-collapse:collapse;font-size:15.5px;min-width:420px}
+  th,td{padding:12px 16px;text-align:left;border-bottom:1px solid rgba(255,255,255,.08)}
+  th{color:var(--muted);font-weight:500;font-size:13px;letter-spacing:.1em;background:rgba(255,255,255,.04)}
+  tr:last-child td{border-bottom:none}
+  td:first-child{color:#fff;white-space:nowrap}
+  td:last-child{color:#c6d0e8}
+
+  /* ---------- 结尾 ---------- */
+  .final{
+    margin:30px 0 10px;padding:26px 24px;border-radius:18px;
+    background:linear-gradient(150deg,rgba(255,122,47,.16),rgba(90,209,255,.08));
+    border:1px solid rgba(255,177,92,.35)
+  }
+  .final h3{margin-top:0}
+  .final p{font-size:17px;margin-bottom:8px;color:#f2f5ff}
+  footer{padding:34px 0 60px;color:#6c7897;font-size:13px;text-align:center}
+</style>
+</head>
+<body>
+
+<!-- ===== 顶部 ===== -->
+<header>
+  <svg class="stars" viewBox="0 0 1200 500" preserveAspectRatio="none" aria-hidden="true">
+    <g fill="#fff">
+      <circle cx="90" cy="60" r="1.4"/><circle cx="260" cy="140" r="1"/><circle cx="430" cy="40" r="1.6"/>
+      <circle cx="600" cy="110" r="1"/><circle cx="760" cy="50" r="1.3"/><circle cx="930" cy="150" r="1"/>
+      <circle cx="1090" cy="70" r="1.5"/><circle cx="180" cy="300" r="1"/><circle cx="520" cy="250" r="1.2"/>
+      <circle cx="880" cy="320" r="1"/><circle cx="1150" cy="260" r="1.3"/><circle cx="340" cy="420" r="1"/>
+      <circle cx="1000" cy="440" r="1.2"/><circle cx="660" cy="400" r="1"/>
+    </g>
+  </svg>
+  <div class="wrap">
+    <span class="kicker">不用动脑子版 · 一页看完</span>
+    <h1>星舰到底是个<br><em>啥玩意儿</em>？</h1>
+    <p class="lede">它怎么飞上去的、为什么还能自己飞回来，这里全用大白话讲。<b>看完你能跟人复述一遍。</b></p>
+  </div>
+</header>
+
+<!-- ===== 一句话 ===== -->
+<section>
+  <div class="wrap">
+    <span class="num">先说结论</span>
+    <h2>一句话：一根会自己走回来的大钢管</h2>
+    <p>星舰（Starship）是美国公司 SpaceX 造的一套东西，其实是<strong>两段拼在一起</strong>：下面一段叫<span class="hl">超重型助推器</span>，上面一段叫<span class="hl">星舰飞船</span>。</p>
+    <p>两段都能重复用。用完不是掉海里扔了，而是<strong>自己飞回来、落回发射场、加满燃料再飞一次</strong>。它现在的目标是把人和货送到月球、以后送火星。</p>
+
+    <div class="analogy">
+      <b>记成这个就行：</b>一个装满燃料的巨型不锈钢罐子，靠往后喷火飞上去，靠转身、翻身、点刹自己走回来，加满油再飞一趟——像公交车，不像烟花。
+    </div>
+  </div>
+</section>
+
+<!-- ===== 解剖 ===== -->
+<section>
+  <div class="wrap">
+    <span class="num">第一层 · 它长什么样</span>
+    <h2>两节，像一截火箭顶着另一截火箭</h2>
+
+    <figure>
+      <svg viewBox="0 0 520 420" role="img" aria-label="星舰两级结构示意">
+        <defs>
+          <linearGradient id="steel" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#8f9bb3"/><stop offset=".35" stop-color="#e6ecf7"/>
+            <stop offset=".62" stop-color="#aab6cc"/><stop offset="1" stop-color="#6d7890"/>
+          </linearGradient>
+          <linearGradient id="flame" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#ffd08a"/><stop offset=".5" stop-color="#ff7a2f"/>
+            <stop offset="1" stop-color="rgba(255,122,47,0)"/>
+          </linearGradient>
+        </defs>
+
+        <!-- 上面一节：飞船 -->
+        <path d="M232 76 C232 44 243 26 259 26 C275 26 286 44 286 76 Z" fill="url(#steel)"/>
+        <rect x="232" y="74" width="54" height="118" fill="url(#steel)"/>
+        <rect x="232" y="150" width="54" height="42" fill="#3a4358" opacity=".55"/>
+        <!-- 前襟翼 / 后襟翼 -->
+        <rect x="220" y="80" width="12" height="20" rx="3" fill="#5b6478"/>
+        <rect x="286" y="80" width="12" height="20" rx="3" fill="#5b6478"/>
+        <rect x="218" y="146" width="14" height="32" rx="4" fill="#5b6478"/>
+        <rect x="286" y="146" width="14" height="32" rx="4" fill="#5b6478"/>
+        <!-- 船底裙 -->
+        <rect x="232" y="192" width="54" height="16" fill="#4a5266"/>
+        <g fill="#232a3b">
+          <ellipse cx="246" cy="214" rx="7" ry="9"/><ellipse cx="259" cy="214" rx="7" ry="9"/>
+          <ellipse cx="272" cy="214" rx="7" ry="9"/>
+        </g>
+        <text x="316" y="122" fill="#e6ecf7" font-size="16" font-family="Noto Sans SC">星舰飞船（上面一节）</text>
+        <text x="316" y="144" fill="#a8b3cf" font-size="16" font-family="Noto Sans SC">约 50 米｜6 台发动机</text>
+
+        <!-- 中间：两节对接处 -->
+        <rect x="232" y="218" width="54" height="12" fill="#2b3346"/>
+
+        <!-- 下面一节：助推器 -->
+        <rect x="232" y="230" width="54" height="138" fill="url(#steel)"/>
+        <rect x="232" y="330" width="54" height="10" fill="#3a4358" opacity=".5"/>
+        <!-- 栅格舵 -->
+        <rect x="220" y="242" width="10" height="18" rx="2" fill="#5b6478"/>
+        <rect x="288" y="242" width="10" height="18" rx="2" fill="#5b6478"/>
+        <!-- 33 台发动机 -->
+        <rect x="236" y="368" width="46" height="8" rx="4" fill="#232a3b"/>
+        <path d="M238 380 C244 398 251 406 259 406 C267 406 274 398 280 380 Z" fill="url(#flame)"/>
+        <text x="316" y="272" fill="#e6ecf7" font-size="16" font-family="Noto Sans SC">超重型助推器（下面一节）</text>
+        <text x="316" y="294" fill="#a8b3cf" font-size="16" font-family="Noto Sans SC">约 71 米｜33 台发动机</text>
+
+        <!-- 高度线 -->
+        <line x1="196" y1="26" x2="196" y2="380" stroke="#5ad1ff" stroke-width="1.2" stroke-dasharray="4 5"/>
+        <line x1="176" y1="26" x2="196" y2="26" stroke="#5ad1ff" stroke-width="1.2"/>
+        <line x1="176" y1="380" x2="196" y2="380" stroke="#5ad1ff" stroke-width="1.2"/>
+        <text x="152" y="203" fill="#5ad1ff" font-size="15" font-family="Noto Sans SC" transform="rotate(-90 152 203)">约 121 米</text>
+      </svg>
+      <figcaption>高度约 121 米，直径 9 米——比一栋 40 层楼竖起来还高，和人比就是"楼房 vs 牙签"</figcaption>
+    </figure>
+
+    <h3>为什么是"不锈钢"</h3>
+    <p>传统火箭用又轻又贵的碳纤维或铝锂合金。星舰反着来，用<strong>不锈钢</strong>：便宜、好焊、耐高温，缺点是重。所以它的壳子做得<strong>薄到像易拉罐壁</strong>，靠里面加压撑住形状——所以你看到它表面总有几道凹痕，那不是坏了，是被捏了一下又弹回来。</p>
+
+    <div class="analogy">
+      <b>为什么火箭都这么胖？</b>因为里面九成是燃料。就像你要跑很远，不是把腿变粗，是把油箱变大。星舰加的燃料是<b>液态甲烷 + 液氧</b>——便宜、好烧，火星上理论上还能自己造。
+    </div>
+  </div>
+</section>
+
+<!-- ===== 怎么飞 ===== -->
+<section>
+  <div class="wrap">
+    <span class="num">第二层 · 怎么飞上去</span>
+    <h2>四步，两分多钟就上天了</h2>
+
+    <ol class="steps">
+      <li>
+        <strong>一、点火：33 台发动机一起开始工作</strong>
+        <span>下面那节的底部密密麻麻装了 33 台"猛禽"发动机，一起点火，总推力大概相当于把几千吨的东西往上顶。火箭笔直上升，先不拐弯——因为要先冲出空气最厚的那几公里。</span>
+      </li>
+      <li>
+        <strong>二、拐弯：开始慢慢"侧躺"</strong>
+        <span>飞到二十多公里后开始往横的方向倾斜。想进轨道不是"一直往上冲"，而是"往上冲的同时往旁边加速"，最后绕着地球转——速度够了就不会掉下来了。</span>
+      </li>
+      <li>
+        <strong>三、分家：上面那节自己点火，从下面那节头顶喷出去</strong>
+        <span>这叫"热分离"。不是用炸药螺栓炸开，而是直接让上面那节点火，火焰从下面那节的顶盖中间喷过去，把两节顶开。省重量、也更快。</span>
+      </li>
+      <li>
+        <strong>四、各走各的：上面进轨道，下面掉头回家</strong>
+        <span>上面那节继续加速到约 7.9 公里/秒（差不多每秒飞过 8 公里），进入轨道。下面那节掉头、点火反推，往回飞向发射塔。</span>
+      </li>
+    </ol>
+
+    <div class="analogy">
+      <b>为什么要分两节？</b>因为空了的油箱是纯累赘。飞一段就把空罐子扔掉，剩下的那点燃料才够把飞船推到极高速度。区别只在于：<b>星舰扔掉的罐子会自己飞回来</b>。
+    </div>
+  </div>
+</section>
+
+<!-- ===== 怎么回来 ===== -->
+<section>
+  <div class="wrap">
+    <span class="num">第三层 · 为什么能飞回来</span>
+    <h2>靠四件事，一件都不能少</h2>
+
+    <div class="cards two">
+      <div class="card">
+        <span class="tag">关键一</span>
+        <h4>反推：不靠翅膀，靠"倒着喷"</h4>
+        <p>飞机靠机翼滑翔，星舰没有能用的机翼。它靠发动机朝下喷火，一边往下掉一边"点刹"，最后几秒钟速度收到几乎为零，稳稳落下去。</p>
+      </div>
+      <div class="card">
+        <span class="tag">关键二</span>
+        <h4>肚皮朝天：从太空回来时横着飞</h4>
+        <p>再入大气层时不竖着插进去，而是把贴满黑色隔热瓦的"肚皮"朝前，像一片叶子一样横着飘，靠空气阻力减速。几千度的高温由隔热瓦扛。</p>
+      </div>
+      <div class="card">
+        <span class="tag">关键三</span>
+        <h4>被"筷子"夹住：不用着陆腿</h4>
+        <p>助推器飞回来后不落地，而是悬停在发射塔边上，被塔上两只巨大的机械臂直接夹住。省掉了着陆腿的重量，也省了把它从远处拖回来的麻烦。</p>
+      </div>
+      <div class="card">
+        <span class="tag">关键四</span>
+        <h4>加燃料再飞：真正的目的</h4>
+        <p>回收本身不是目的。目的是：加满燃料、检查一遍、再飞。只有"重复使用"，上天的成本才可能从"一次几十亿"降到"一次几千万"。</p>
+      </div>
+    </div>
+
+    <figure>
+      <svg viewBox="0 0 720 300" role="img" aria-label="再入姿态与着陆示意">
+        <!-- 左：再入 -->
+        <g transform="translate(20,25)">
+          <g stroke="#5ad1ff" stroke-width="2" opacity=".35" stroke-linecap="round">
+            <line x1="0" y1="86" x2="46" y2="86"/>
+            <line x1="12" y1="104" x2="52" y2="104"/>
+            <line x1="0" y1="124" x2="40" y2="124"/>
+          </g>
+          <defs>
+            <linearGradient id="steel2" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#dfe7f5"/><stop offset="1" stop-color="#8c97ae"/>
+            </linearGradient>
+            <linearGradient id="plasma" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#ff9a4d"/><stop offset="1" stop-color="rgba(255,90,30,0)"/>
+            </linearGradient>
+          </defs>
+          <!-- 船体：横着飞 -->
+          <clipPath id="shipClip">
+            <path d="M56 112 C56 88 74 78 100 78 H180 C214 78 240 94 248 112 C240 130 214 146 180 146 H100 C74 146 56 136 56 112 Z"/>
+          </clipPath>
+          <path d="M56 112 C56 88 74 78 100 78 H180 C214 78 240 94 248 112 C240 130 214 146 180 146 H100 C74 146 56 136 56 112 Z" fill="url(#steel2)"/>
+          <!-- 隔热瓦面：贴着肚子那半圈 -->
+          <rect x="50" y="112" width="204" height="40" fill="#16181f" clip-path="url(#shipClip)"/>
+          <g stroke="#3b4152" stroke-width="1" clip-path="url(#shipClip)" opacity=".9">
+            <line x1="90" y1="112" x2="90" y2="150"/><line x1="124" y1="112" x2="124" y2="150"/>
+            <line x1="158" y1="112" x2="158" y2="150"/><line x1="192" y1="112" x2="192" y2="150"/>
+            <line x1="226" y1="112" x2="226" y2="150"/>
+          </g>
+          <!-- 襟翼 -->
+          <rect x="120" y="70" width="9" height="12" rx="2" fill="#5b6478"/>
+          <rect x="180" y="70" width="9" height="12" rx="2" fill="#5b6478"/>
+          <!-- 等离子 -->
+          <path d="M62 150 C120 178 206 178 258 144" fill="none" stroke="#ff7a2f" stroke-width="9" opacity=".35" stroke-linecap="round"/>
+          <path d="M70 152 C126 174 200 174 250 146" fill="none" stroke="#ffc48a" stroke-width="3" opacity=".8" stroke-linecap="round"/>
+          <text x="150" y="212" fill="#e6ecf7" font-size="15" text-anchor="middle" font-family="Noto Sans SC">肚皮朝前，横着"飘"下来</text>
+          <text x="150" y="234" fill="#a8b3cf" font-size="15" text-anchor="middle" font-family="Noto Sans SC">隔热瓦扛住上千度高温</text>
+        </g>
+
+        <!-- 箭头 -->
+        <path d="M290 137 H330" stroke="#5ad1ff" stroke-width="2" marker-end="url(#arw)"/>
+        <defs>
+          <marker id="arw" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0 0 L6 3 L0 6 Z" fill="#5ad1ff"/>
+          </marker>
+        </defs>
+
+        <!-- 右：被夹住 -->
+        <g transform="translate(370,18)">
+          <defs>
+            <linearGradient id="steel3" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#7a8499"/><stop offset=".38" stop-color="#eef3fb"/>
+              <stop offset="1" stop-color="#68738a"/>
+            </linearGradient>
+          </defs>
+          <!-- 发射塔 -->
+          <rect x="200" y="8" width="28" height="214" fill="#2f394f"/>
+          <g stroke="#5b6478" stroke-width="1.4" opacity=".45">
+            <path d="M200 32 L228 56 M228 32 L200 56 M200 72 L228 96 M228 72 L200 96
+                     M200 112 L228 136 M228 112 L200 136 M200 152 L228 176 M228 152 L200 176"/>
+          </g>
+          <!-- 机械臂 -->
+          <line x1="200" y1="70" x2="104" y2="70" stroke="#ffb15c" stroke-width="10" stroke-linecap="round"/>
+          <line x1="200" y1="104" x2="104" y2="104" stroke="#ffb15c" stroke-width="10" stroke-linecap="round"/>
+          <rect x="94" y="61" width="13" height="18" rx="3" fill="#ffb15c"/>
+          <rect x="94" y="95" width="13" height="18" rx="3" fill="#ffb15c"/>
+          <!-- 火箭 -->
+          <path d="M54 44 C54 26 66 18 80 18 C94 18 106 26 106 44 Z" fill="url(#steel3)"/>
+          <rect x="54" y="42" width="52" height="140" fill="url(#steel3)"/>
+          <rect x="54" y="126" width="52" height="30" fill="#3a4358" opacity=".45"/>
+          <g fill="#3a4358">
+            <ellipse cx="68" cy="188" rx="7" ry="9"/><ellipse cx="80" cy="188" rx="7" ry="9"/>
+            <ellipse cx="92" cy="188" rx="7" ry="9"/>
+          </g>
+          <path d="M62 194 C70 210 76 218 80 218 C84 218 90 210 98 194 Z" fill="url(#flame)"/>
+          <text x="128" y="248" fill="#e6ecf7" font-size="15" text-anchor="middle" font-family="Noto Sans SC">悬停 → 被机械臂夹住</text>
+          <text x="128" y="270" fill="#a8b3cf" font-size="15" text-anchor="middle" font-family="Noto Sans SC">误差要控制在一米以内</text>
+        </g>
+      </svg>
+      <figcaption>从太空回来，先横着"躺"过大气层，最后竖起来，被发射塔夹住</figcaption>
+    </figure>
+
+    <div class="analogy">
+      <b>最难的是哪一步？</b>不是点火，是"最后十米"。一根 70 米高、空了的钢罐，横向误差一米就撞塔。这相当于<b>在台球桌上，用筷子夹住一根从三十层楼掉下来的铅笔</b>。
+    </div>
+  </div>
+</section>
+
+<!-- ===== 数字 ===== -->
+<section>
+  <div class="wrap">
+    <span class="num">几个数，记着聊天够用</span>
+    <h2>参数表</h2>
+    <div class="tablewrap">
+      <table>
+        <tr><th>项目</th><th>数值 / 说明</th></tr>
+        <tr><td>总高度</td><td>约 121 米（下面 71 + 上面 50）</td></tr>
+        <tr><td>直径</td><td>9 米</td></tr>
+        <tr><td>材料</td><td>不锈钢，壁厚薄如易拉罐</td></tr>
+        <tr><td>燃料</td><td>液态甲烷 + 液氧</td></tr>
+        <tr><td>发动机</td><td>下段 33 台、上段 6 台"猛禽"</td></tr>
+        <tr><td>起飞推力</td><td>约 7000 多吨力</td></tr>
+        <tr><td>入轨速度</td><td>约 7.9 公里/秒</td></tr>
+        <tr><td>重复使用</td><td>两段都设计成可回收再飞</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 为什么难 ===== -->
+<section>
+  <div class="wrap">
+    <span class="num">说点实话</span>
+    <h2>为什么别人做不出来</h2>
+    <div class="cards">
+      <div class="card">
+        <h4>33 台发动机得一起工作</h4>
+        <p>少一台、晚一毫秒，推力就不平衡，整根火箭开始偏。要让三十几个火炉同时听指挥，控制系统的难度是指数级涨的。</p>
+      </div>
+      <div class="card">
+        <h4>要又轻又结实</h4>
+        <p>不锈钢重，壳子就得薄。薄了又怕被压变形，只能靠内部加压和焊接精度硬撑。这是"既要又要"的活。</p>
+      </div>
+      <div class="card">
+        <h4>隔热瓦会掉</h4>
+        <p>再入时几千度，靠那层黑色瓦片挡着。瓦片一掉一片，高温就会烧到钢壳。所以每次回收后都得一大片一大片检查、补贴。</p>
+      </div>
+      <div class="card">
+        <h4>成本必须真的降下来</h4>
+        <p>技术做出来了但每次维修要几个月，复用就没意义。真正的目标是"像飞机一样，落地加燃料就走"。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 收尾 ===== -->
+<section>
+  <div class="wrap">
+    <span class="num">你可以这样说给人听</span>
+    <h2>一张嘴就能讲的版本</h2>
+    <div class="final">
+      <p>“星舰是一根 120 米高的不锈钢大火箭，分上下两节，加起来 39 台发动机。”</p>
+      <p>“它靠往后喷火飞上去，上面那节飞到每秒差不多 8 公里，就能绕着地球不掉下来。”</p>
+      <p>“下面那节掉头飞回来，被发射塔的两只机械臂夹住；上面那节从太空回来时肚皮朝前、横着减速，最后竖起来落地。”</p>
+      <p>“两节都能加燃料再飞，所以它是公交车，不是烟花。”</p>
+    </div>
+    <p class="muted" style="margin-top:18px">注：这是 SpaceX 的星舰，跟 NASA 的 SLS、咱们的长征系列不是一回事；它现在还在边试飞边改，很多参数会变。</p>
+  </div>
+</section>
+
+<footer>写给不想动脑子的人看的一版 · 只用大白话，不堆术语</footer>
+
+</body>
+</html>
