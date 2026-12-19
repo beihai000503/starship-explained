@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>星舰一条飞行线 · 拖着看</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Serif+SC:wght@600;700&display=swap">
+<style>
+  :root{
+    --ink:#0b1020;--paper:#f7f4ee;--line:rgba(255,255,255,.14);
+    --text:#eef2ff;--muted:#a8b3cf;--hot:#ff7a2f;--hot-2:#ffb15c;
+    --steel:#c9d3e6;--cool:#5ad1ff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:"Noto Sans SC",-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+    background:radial-gradient(1200px 700px at 80% -10%,#1b2a55 0%,#0b1020 55%,#070a14 100%);
+    color:var(--text);line-height:1.8;-webkit-font-smoothing:antialiased;min-height:100vh
+  }
+  .wrap{max-width:1040px;margin:0 auto;padding:0 20px 60px}
+  header{padding:44px 0 8px}
+  .kicker{
+    display:inline-flex;align-items:center;gap:8px;font-size:13px;letter-spacing:.18em;
+    color:var(--hot-2);border:1px solid rgba(255,122,47,.4);border-radius:999px;
+    padding:5px 14px;background:rgba(255,122,47,.08)
+  }
+  h1{font-family:"Noto Serif SC",serif;font-size:clamp(30px,5.4vw,48px);line-height:1.2;margin:16px 0 10px}
+  h1 em{font-style:normal;color:var(--hot)}
+  .lede{color:var(--muted);font-size:16.5px;max-width:680px}
+  .lede b{color:var(--text)}
+
+  .stage{
+    margin-top:24px;border:1px solid var(--line);border-radius:20px;
+    background:linear-gradient(170deg,rgba(255,255,255,.06),rgba(255,255,255,.02));
+    padding:18px 18px 12px;position:relative;overflow:hidden
+  }
+  canvas{display:block;width:100%;height:auto;border-radius:12px}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--muted);padding:4px 6px 0}
+  .legend i{display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+
+  .readout{display:grid;gap:10px;grid-template-columns:1fr 1fr;margin-top:16px}
+  @media(min-width:720px){.readout{grid-template-columns:repeat(4,1fr)}}
+  .cell{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:rgba(255,255,255,.035)}
+  .cell span{display:block;font-size:12px;letter-spacing:.14em;color:var(--muted)}
+  .cell b{font-family:"Noto Serif SC",serif;font-size:22px;font-weight:700;color:#fff}
+  .cell b small{font-size:13px;color:var(--muted);font-weight:400;margin-left:3px}
+
+  .now{
+    margin-top:14px;border-left:3px solid var(--hot);border-radius:0 12px 12px 0;
+    background:linear-gradient(90deg,rgba(255,122,47,.14),rgba(255,122,47,0));
+    padding:12px 16px;font-size:16px;color:#e9eeff;min-height:58px
+  }
+  .now b{color:var(--hot-2)}
+
+  .controls{display:flex;align-items:center;gap:14px;margin-top:16px;flex-wrap:wrap}
+  button{
+    font:inherit;color:#0b1020;border:0;cursor:pointer;border-radius:999px;
+    padding:10px 22px;font-weight:700;background:linear-gradient(150deg,var(--hot-2),var(--hot));
+    transition:transform .12s ease,filter .12s ease
+  }
+  button:hover{filter:brightness(1.06)}
+  button:active{transform:scale(.97)}
+  button.ghost{background:transparent;color:var(--steel);border:1px solid var(--line);font-weight:500}
+  input[type=range]{
+    -webkit-appearance:none;appearance:none;flex:1;min-width:200px;height:6px;border-radius:99px;
+    background:linear-gradient(90deg,var(--hot) var(--p,0%),rgba(255,255,255,.16) var(--p,0%));outline:none
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#fff;
+    border:3px solid var(--hot);cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.4)
+  }
+
+  .events{margin-top:30px;display:grid;gap:8px}
+  @media(min-width:780px){.events{grid-template-columns:1fr 1fr}}
+  .ev{
+    display:flex;gap:12px;align-items:baseline;border:1px solid transparent;border-radius:12px;
+    padding:8px 12px;cursor:pointer;transition:background .15s ease,border-color .15s ease
+  }
+  .ev:hover{background:rgba(255,255,255,.04)}
+  .ev.on{background:rgba(255,122,47,.1);border-color:rgba(255,122,47,.35)}
+  .ev time{
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;color:var(--hot-2);
+    min-width:64px
+  }
+  .ev span{font-size:15px;color:#dbe3f7}
+  .ev em{font-style:normal;color:var(--muted);font-size:13.5px;display:block}
+
+  .note{margin-top:26px;font-size:14px;color:var(--muted);border-top:1px solid var(--line);padding-top:16px}
+  a{color:var(--cool)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="kicker">STARSHIP · FLIGHT PROFILE</span>
+    <h1>一条线飞完<em>两个角色</em></h1>
+    <p class="lede">
+      下面这条是星舰一次完整飞行的剖面图：<b>下面那节（助推器）七分钟就回家</b>，
+      <b>上面那节（飞船）要绕地球大半圈，六十五分钟后才落水</b>。
+      拖那条滑杆，或者按播放，看它俩各在什么高度、还剩多少速度。
+    </p>
+  </header>
+
+  <div class="stage">
+    <canvas id="chart" width="1600" height="720"></canvas>
+    <div class="legend">
+      <span><i style="background:#ff7a2f"></i>助推器</span>
+      <span><i style="background:#5ad1ff"></i>飞船</span>
+      <span style="opacity:.75">横轴是时间（前七分钟放大过），纵轴是高度，对数刻度</span>
+    </div>
+  </div>
+
+  <div class="readout">
+    <div class="cell"><span>T+ 时间</span><b id="r-time">00:00</b></div>
+    <div class="cell"><span>高度</span><b id="r-alt">0<small>km</small></b></div>
+    <div class="cell"><span>速度</span><b id="r-spd">0<small>km/h</small></b></div>
+    <div class="cell"><span>在地球哪一段</span><b id="r-where" style="font-size:17px">发射台上</b></div>
+  </div>
+
+  <div class="now" id="now"><b>T+00:00</b> · 点火，起飞。三十五台发动机一起吼，塔架开始往后甩。</div>
+
+  <div class="controls">
+    <button id="play">▶ 播放</button>
+    <input id="scrub" type="range" min="0" max="3900" value="0" step="1">
+    <button class="ghost" id="reset">回到起飞</button>
+  </div>
+
+  <div class="events" id="events"></div>
+
+  <p class="note">
+    秒数、高度、速度都是按公开直播里那几次试飞（IFT-5／IFT-6 那一档）整理的<strong style="color:#eef2ff">近似值</strong>，
+    每次任务都不一样，别当精确数据背。横轴前七分钟被放大过——不然助推器那段会被挤成一根竖线。
+    想看文字版的「星舰到底是个啥」，回 <a href="./index.html">主页</a>。
+  </p>
+</div>
+
+<script>
+(function(){
+  const canvas = document.getElementById('chart');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const PAD = {l:124, r:32, t:42, b:82};
+
+  // ---- 关键点：t 秒，alt 公里，spd km/h ----
+  const booster = [
+    {t:0,   alt:0,   spd:0},
+    {t:62,  alt:12,  spd:1600},
+    {t:159, alt:66,  spd:5700},
+    {t:162, alt:68,  spd:5750},
+    {t:170, alt:70,  spd:5600},
+    {t:190, alt:72,  spd:4600},
+    {t:232, alt:74,  spd:2100},
+    {t:330, alt:52,  spd:3400},
+    {t:380, alt:26,  spd:2600},
+    {t:405, alt:8,   spd:1200},
+    {t:416, alt:0.2, spd:0}
+  ];
+  const ship = [
+    {t:0,    alt:0,   spd:0},
+    {t:162,  alt:68,  spd:5750},
+    {t:300,  alt:122, spd:15200},
+    {t:510,  alt:150, spd:26700},
+    {t:1500, alt:152, spd:26000},
+    {t:2700, alt:98,  spd:24900},
+    {t:3600, alt:36,  spd:9000},
+    {t:3800, alt:6,   spd:1400},
+    {t:3860, alt:0.6, spd:180},
+    {t:3885, alt:0,   spd:0}
+  ];
+
+  const events = [
+    {t:0,    side:'b', label:'T+00:00', title:'点火起飞', note:'助推器全推力'},
+    {t:62,   side:'b', label:'T+01:02', title:'最大动压', note:'空气最“顶”的那一刻'},
+    {t:159,  side:'b', label:'T+02:39', title:'主发动机关机', note:'MECO，燃料差不多到了'},
+    {t:162,  side:'s', label:'T+02:42', title:'热分离', note:'上面那节直接点火，火焰从顶盖中间喷过去'},
+    {t:190,  side:'b', label:'T+03:10', title:'回推点火', note:'助推器掉头，往回飞'},
+    {t:416,  side:'b', label:'T+06:56', title:'被筷子夹住', note:'悬停在塔边，机械臂抱上来'},
+    {t:510,  side:'s', label:'T+08:30', title:'入轨', note:'速度约 26,700 km/h，绕圈不掉下来'},
+    {t:2700, side:'s', label:'T+45:00', title:'再入', note:'腹部朝下，等离子体糊住舷窗'},
+    {t:3800, side:'s', label:'T+63:20', title:'翻正·着陆点火', note:'先侧躺，最后一刻才把发动机转到下面'},
+    {t:3885, side:'s', label:'T+64:45', title:'落水', note:'溅落在印度洋上'}
+  ];
+
+  // 时间轴前 420 秒占 34%，后面占 66%
+  const T_BOOST_END = 420, T_END = 3900;
+  const SPLIT = 0.34;
+  function xOf(t){
+    if(t <= T_BOOST_END) return PAD.l + (t / T_BOOST_END) * (W - PAD.l - PAD.r) * SPLIT;
+    return PAD.l + (W - PAD.l - PAD.r) * SPLIT +
+      ((t - T_BOOST_END) / (T_END - T_BOOST_END)) * (W - PAD.l - PAD.r) * (1 - SPLIT);
+  }
+  const ALT_MAX = 180;
+  function yOf(alt){
+    const f = Math.log10(1 + Math.max(alt, 0)) / Math.log10(1 + ALT_MAX);
+    return H - PAD.b - f * (H - PAD.t - PAD.b);
+  }
+
+  // ---- 采样插值（单调线性 + 圆角）----
+  function sample(pts, t){
+    if(t <= pts[0].t) return pts[0];
+    if(t >= pts[pts.length-1].t) return pts[pts.length-1];
+    for(let i=0;i<pts.length-1;i++){
+      const a=pts[i], b=pts[i+1];
+      if(t>=a.t && t<=b.t){
+        const k=(t-a.t)/(b.t-a.t||1);
+        const e=k*k*(3-2*k);
+        return {alt:a.alt+(b.alt-a.alt)*e, spd:a.spd+(b.spd-a.spd)*e};
+      }
+    }
+    return pts[pts.length-1];
+  }
+
+  function fmtT(t){
+    const m=Math.floor(t/60), s=Math.floor(t%60);
+    return String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+  }
+  function fmtNum(n){
+    if(n>=1000) return Math.round(n).toLocaleString('en-US');
+    return (Math.round(n*10)/10).toString();
+  }
+
+  function drawCurve(pts, color, glow){
+    ctx.beginPath();
+    const step = 4;
+    let started=false;
+    for(let px=PAD.l; px<=W-PAD.r; px+=step){
+      const t = tOfX(px);
+      if(t>pts[pts.length-1].t) break;
+      const s = sample(pts,t);
+      const y = yOf(s.alt);
+      if(!started){ctx.moveTo(px,y);started=true;} else ctx.lineTo(px,y);
+    }
+    ctx.strokeStyle=color; ctx.lineWidth=3.4; ctx.lineJoin='round';
+    ctx.shadowColor=glow; ctx.shadowBlur=16; ctx.stroke(); ctx.shadowBlur=0;
+  }
+  function tOfX(px){
+    const plotW = W-PAD.l-PAD.r;
+    const splitPx = PAD.l + plotW*SPLIT;
+    if(px<=splitPx) return ((px-PAD.l)/(plotW*SPLIT))*T_BOOST_END;
+    return T_BOOST_END + ((px-splitPx)/(plotW*(1-SPLIT)))*(T_END-T_BOOST_END);
+  }
+
+  function grid(){
+    ctx.clearRect(0,0,W,H);
+    // 背景
+    const g = ctx.createLinearGradient(0,PAD.t,0,H-PAD.b);
+    g.addColorStop(0,'rgba(90,209,255,.10)');
+    g.addColorStop(.55,'rgba(90,209,255,.03)');
+    g.addColorStop(1,'rgba(255,122,47,.07)');
+    ctx.fillStyle=g;
+    ctx.fillRect(PAD.l,PAD.t,W-PAD.l-PAD.r,H-PAD.t-PAD.b);
+
+    // 高度线
+    ctx.font='26px ui-monospace,monospace';
+    ctx.textAlign='right'; ctx.textBaseline='middle';
+    [0,1,5,10,30,60,100,150].forEach(a=>{
+      const y=yOf(a);
+      ctx.strokeStyle='rgba(255,255,255,.08)'; ctx.lineWidth=1;
+      ctx.beginPath(); ctx.moveTo(PAD.l,y); ctx.lineTo(W-PAD.r,y); ctx.stroke();
+      ctx.fillStyle='#8d99b5';
+      ctx.fillText(a===0?'0':a+'km', PAD.l-14, y);
+    });
+
+    // 时间刻度
+    ctx.textAlign='center'; ctx.textBaseline='top';
+    [[0,'0'],[62,'1:02'],[159,'2:39'],[232,'3:52'],[510,'8:30'],[1500,'25:00'],[2700,'45:00'],[3860,'64:00']]
+      .forEach(([t,label])=>{
+        const x=xOf(t);
+        ctx.strokeStyle='rgba(255,255,255,.07)';
+        ctx.beginPath(); ctx.moveTo(x,PAD.t); ctx.lineTo(x,H-PAD.b); ctx.stroke();
+        ctx.fillStyle='#8d99b5'; ctx.fillText(label, x, H-PAD.b+14);
+      });
+
+    // 分界线（七分钟之后时间被压缩）
+    const sx = xOf(T_BOOST_END);
+    ctx.setLineDash([5,6]); ctx.strokeStyle='rgba(255,255,255,.16)';
+    ctx.beginPath(); ctx.moveTo(sx,PAD.t); ctx.lineTo(sx,H-PAD.b); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle='rgba(168,179,207,.85)'; ctx.textBaseline='bottom';
+    ctx.font='22px "Noto Sans SC",sans-serif';
+    ctx.textAlign='right'; ctx.fillText('前七分钟放大 ←', sx-20, H-PAD.b-16);
+    ctx.textAlign='left';  ctx.fillText('→ 时间压扁', sx+20, H-PAD.b-16);
+  }
+
+  function drawMarkers(t){
+    events.forEach(ev=>{
+      const x=xOf(ev.t);
+      const pts = ev.side==='b'?booster:ship;
+      const y=yOf(sample(pts, ev.t).alt);
+      const past = t>=ev.t;
+      ctx.beginPath(); ctx.arc(x,y,past?5.5:3.6,0,Math.PI*2);
+      ctx.fillStyle = past ? (ev.side==='b'?'#ff7a2f':'#5ad1ff') : 'rgba(255,255,255,.35)';
+      ctx.fill();
+      if(past){
+        ctx.beginPath(); ctx.arc(x,y,10,0,Math.PI*2);
+        ctx.strokeStyle = ev.side==='b'?'rgba(255,122,47,.35)':'rgba(90,209,255,.35)';
+        ctx.lineWidth=2; ctx.stroke();
+      }
+    });
+  }
+
+  function drawHead(t){
+    const x=xOf(Math.min(t,T_END));
+    ctx.strokeStyle='rgba(255,255,255,.5)'; ctx.lineWidth=1.4;
+    ctx.beginPath(); ctx.moveTo(x,PAD.t); ctx.lineTo(x,H-PAD.b); ctx.stroke();
+
+    if(t<=T_BOOST_END+6){
+      const s=sample(booster,Math.min(t,T_BOOST_END));
+      drawDot(xOf(Math.min(t,T_BOOST_END)), yOf(s.alt), '#ff7a2f');
+    }
+    const s2=sample(ship,t);
+    drawDot(xOf(Math.min(t,T_END)), yOf(s2.alt), '#5ad1ff');
+  }
+  function drawDot(x,y,color){
+    ctx.beginPath(); ctx.arc(x,y,16,0,Math.PI*2);
+    ctx.fillStyle = color==='#ff7a2f'?'rgba(255,122,47,.18)':'rgba(90,209,255,.18)';
+    ctx.fill();
+    ctx.beginPath(); ctx.arc(x,y,6.5,0,Math.PI*2);
+    ctx.fillStyle=color; ctx.shadowColor=color; ctx.shadowBlur=18; ctx.fill(); ctx.shadowBlur=0;
+  }
+
+  // ---- 文案 ----
+  const rTime=document.getElementById('r-time'), rAlt=document.getElementById('r-alt');
+  const rSpd=document.getElementById('r-spd'), rWhere=document.getElementById('r-where');
+  const nowEl=document.getElementById('now'), eventsEl=document.getElementById('events');
+  const scrub=document.getElementById('scrub');
+
+  function phaseText(t, alt, spd){
+    if(t===0) return '<b>T+00:00</b> · 点火，起飞。三十五台发动机一起吼，塔架开始往后甩。';
+    const labels=[
+      [0,    'b','T+00:00','点火起飞','三十五台发动机一起吼，塔架开始往后甩。'],
+      [62,   'b','T+01:02','最大动压','空气最“顶”的那一下过去了，之后空气越来越薄。'],
+      [159,  'b','T+02:39','主发动机关机','助推器的活干完了，速度已经到每秒快四公里。'],
+      [162,  's','T+02:42','热分离','上面那节点火，火焰从顶盖中间喷过去，把两节顶开。'],
+      [190,  'b','T+03:10','回推点火','下面那节掉头往回飞，准备回塔。'],
+      [232,  'b','T+03:52','回推结束','助推器开始往回收，等着掉回塔边。'],
+      [330,  'b','T+05:30','再入大气','头朝下扎回来，栅格舵在空气里当刹车用。'],
+      [416,  'b','T+06:56','被筷子夹住','悬停在塔边，两只机械臂抱上来——助推器回家了。'],
+      [510,  's','T+08:30','入轨','速度约 26,700 km/h，从此绕着地球转，不掉下来。'],
+      [1500, 's','T+25:00','滑行','在大约 150 公里的高度上飘着，等下一次点火。'],
+      [2700, 's','T+45:00','再入','腹部朝下，等离子体糊住舷窗，只能靠气动面。'],
+      [3600, 's','T+60:00','最后的减速','稠密大气里一路刹车，速度从两万多掉到九千。'],
+      [3800, 's','T+63:20','翻正·着陆点火','先侧躺着，最后一刻才把发动机转到下面点火。'],
+      [3885, 's','T+64:45','落水','溅落在印度洋上。一次完整飞行的句号。']
+    ];
+    let cur=labels[0];
+    for(const l of labels) if(t>=l[0]) cur=l;
+    return '<b>'+cur[2]+'</b> · '+cur[3]+'。'+cur[4];
+  }
+
+  function whereText(t){
+    if(t<2) return '发射台上';
+    if(t<380) return '大气里';
+    if(t<416) return '塔架边上';
+    if(t<1500) return '近地轨道';
+    if(t<2700) return '滑行';
+    if(t<3800) return '再入';
+    return '回地面';
+  }
+
+  function update(t){
+    const sB=sample(booster, Math.min(t,T_BOOST_END));
+    const sS=sample(ship,t);
+    const onShip = t>170;
+    const cur = onShip ? sS : sB;
+    rTime.textContent=fmtT(t);
+    rAlt.innerHTML=fmtNum(cur.alt)+'<small>km</small>';
+    rSpd.innerHTML=fmtNum(cur.spd)+'<small>km/h</small>';
+    rWhere.textContent=whereText(t);
+    nowEl.innerHTML=phaseText(t, cur.alt, cur.spd);
+
+    let active=null;
+    events.forEach((ev,i)=>{ if(t>=ev.t) active=i; });
+    [...eventsEl.children].forEach((el,i)=>el.classList.toggle('on', i===active));
+
+    grid(); drawCurve(booster,'rgba(255,122,47,.92)','rgba(255,122,47,.5)');
+    drawCurve(ship,'rgba(90,209,255,.92)','rgba(90,209,255,.45)');
+    drawMarkers(t); drawHead(t);
+
+    const pct = t/T_END*100;
+    scrub.value=Math.min(t,3900);
+    scrub.style.setProperty('--p', pct+'%');
+  }
+
+  eventsEl.innerHTML = events.map((ev,i)=>
+    '<div class="ev" data-t="'+ev.t+'"><time>'+ev.label+'</time>'+
+    '<span>'+ev.title+'<em>'+ev.note+'</em></span></div>').join('');
+  [...eventsEl.children].forEach(el=>{
+    el.addEventListener('click', ()=>{ stop(); update(parseFloat(el.dataset.t)); });
+  });
+
+  let playing=false, last=0, tNow=0, raf=0;
+  function loop(ts){
+    if(!playing) return;
+    if(!last) last=ts;
+    const dt=(ts-last)/1000; last=ts;
+    tNow += dt*22;               // 每秒现实时间推进 22 秒任务时间
+    if(tNow>=T_END){ tNow=T_END; update(tNow); stop(); return; }
+    update(tNow);
+    raf=requestAnimationFrame(loop);
+  }
+  const btn=document.getElementById('play');
+  function play(){
+    if(tNow>=T_END) tNow=0;
+    playing=true; last=0; btn.textContent='❚❚ 暂停';
+    raf=requestAnimationFrame(loop);
+  }
+  function stop(){
+    playing=false; cancelAnimationFrame(raf); btn.textContent='▶ 播放';
+  }
+  btn.addEventListener('click', ()=> playing?stop():play());
+  document.getElementById('reset').addEventListener('click', ()=>{ stop(); tNow=0; last=0; update(0); });
+  scrub.addEventListener('input', ()=>{ stop(); tNow=parseFloat(scrub.value); update(tNow); });
+  window.addEventListener('keydown', e=>{
+    if(e.code==='Space'){ e.preventDefault(); playing?stop():play(); }
+  });
+
+  update(0);
+})();
+</script>
+</body>
+</html>
